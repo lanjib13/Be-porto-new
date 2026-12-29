@@ -56,6 +56,12 @@ function errorMiddleware(err, _req, res, _next) {
         message: 'Referensi data relasi tidak valid',
       });
     }
+    if (err.code === 'P2028') {
+      return res.status(503).json({
+        success: false,
+        message: 'Koneksi database sedang sibuk, silakan coba lagi.',
+      });
+    }
   }
 
   if (err instanceof SyntaxError && 'body' in err) {

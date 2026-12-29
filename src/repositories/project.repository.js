@@ -114,13 +114,14 @@ const ProjectRepository = {
 
   create(data) {
     const { technologyIds = [], ...projectData } = data;
+    const uniqueTechIds = [...new Set(technologyIds)];
     return prisma.project.create({
       data: {
         ...projectData,
-        ...(technologyIds.length > 0
+        ...(uniqueTechIds.length > 0
           ? {
               technologies: {
-                create: technologyIds.map((technologyId) => ({ technologyId })),
+                create: uniqueTechIds.map((technologyId) => ({ technologyId })),
               },
             }
           : {}),
@@ -129,23 +130,29 @@ const ProjectRepository = {
     });
   },
 
-  async update(id, data) {
+  update(id, data) {
     const { technologyIds, ...projectData } = data;
-    return prisma.$transaction(async (tx) => {
-      if (technologyIds !== undefined) {
-        await tx.projectTechnology.deleteMany({ where: { projectId: id } });
-        if (technologyIds.length > 0) {
-          await tx.projectTechnology.createMany({
-            data: technologyIds.map((technologyId) => ({ projectId: id, technologyId })),
-          });
-        }
-      }
+    const uniqueTechIds =
+      technologyIds !== undefined ? [...new Set(technologyIds)] : undefined;
 
-      return tx.project.update({
-        where: { id },
-        data: projectData,
-        include: projectInclude,
-      });
+    return prisma.project.update({
+      where: { id },
+      data: {
+        ...projectData,
+        ...(uniqueTechIds !== undefined
+          ? {
+              technologies: {
+                deleteMany: {},
+                ...(uniqueTechIds.length > 0
+                  ? {
+                      create: uniqueTechIds.map((technologyId) => ({ technologyId })),
+                    }
+                  : {}),
+              },
+            }
+          : {}),
+      },
+      include: projectInclude,
     });
   },
 
@@ -201,18 +208,21 @@ const ProjectRepository = {
     );
   },
 
-  async replaceTechnologies(projectId, technologyIds) {
-    return prisma.$transaction(async (tx) => {
-      await tx.projectTechnology.deleteMany({ where: { projectId } });
-      if (technologyIds.length > 0) {
-        await tx.projectTechnology.createMany({
-          data: technologyIds.map((technologyId) => ({ projectId, technologyId })),
-        });
-      }
-      return tx.project.findUniqueOrThrow({
-        where: { id: projectId },
-        include: projectInclude,
-      });
+  replaceTechnologies(projectId, technologyIds) {
+    const uniqueTechIds = [...new Set(technologyIds)];
+    return prisma.project.update({
+      where: { id: projectId },
+      data: {
+        technologies: {
+          deleteMany: {},
+          ...(uniqueTechIds.length > 0
+            ? {
+                create: uniqueTechIds.map((technologyId) => ({ technologyId })),
+              }
+            : {}),
+        },
+      },
+      include: projectInclude,
     });
   },
 

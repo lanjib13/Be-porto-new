@@ -51,6 +51,23 @@ describe('errorMiddleware', () => {
     expect(res.status).toHaveBeenCalledWith(400);
   });
 
+  it('memetakan Prisma P2028 ke HTTP 503', () => {
+    const res = mockResponse();
+    const err = new Prisma.PrismaClientKnownRequestError('Transaction already closed', {
+      code: 'P2028',
+      clientVersion: '6.19.3',
+    });
+
+    errorMiddleware(err, req, res, next);
+    expect(res.status).toHaveBeenCalledWith(503);
+    expect(res.json).toHaveBeenCalledWith(
+      expect.objectContaining({
+        success: false,
+        message: 'Koneksi database sedang sibuk, silakan coba lagi.',
+      })
+    );
+  });
+
   it('memetakan AppError dengan status dan field errors', () => {
     const res = mockResponse();
     const err = new AppError(422, 'Validasi gagal', [{ field: 'title', message: 'Wajib diisi' }]);

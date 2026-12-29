@@ -38,13 +38,14 @@ const AuthRepository = {
   },
 
   async rotateRefreshToken(oldTokenId, newToken) {
-    return prisma.$transaction(async (tx) => {
-      await tx.refreshToken.update({
+    const [, created] = await prisma.$transaction([
+      prisma.refreshToken.update({
         where: { id: oldTokenId },
         data: { revokedAt: new Date() },
-      });
-      return tx.refreshToken.create({ data: newToken });
-    });
+      }),
+      prisma.refreshToken.create({ data: newToken }),
+    ]);
+    return created;
   },
 };
 
