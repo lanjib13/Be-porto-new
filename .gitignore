@@ -5,10 +5,9 @@ node_modules/
 .npm/
 .eslintcache
 
-# Environment variables & secrets (keep .env.example)
+# Environment variables & secrets
 .env
 .env.*
-!.env.example
 
 # Prisma seeders & local seed media assets
 prisma/seed.js
