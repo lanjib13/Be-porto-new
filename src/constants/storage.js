@@ -21,6 +21,7 @@ const ALLOWED_SETTING_KEYS = [
   'seo_title',
   'seo_description',
   'accent_color',
+  'lanyard_color',
   'default_theme',
   'privacy_policy_content',
 ];

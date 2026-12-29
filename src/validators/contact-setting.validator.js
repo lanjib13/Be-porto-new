@@ -30,6 +30,16 @@ const updateSettingsSchema = z
     seo_title: z.string().trim().min(1).max(150).optional(),
     seo_description: z.string().trim().min(1).max(320).optional(),
     accent_color: z.enum(ALLOWED_ACCENT_COLORS).optional(),
+    lanyard_color: z
+      .string()
+      .trim()
+      .refine(
+        (val) =>
+          ['obsidian', 'accent', 'emerald', 'navy', 'maroon', 'violet'].includes(val) ||
+          /^#[0-9a-fA-F]{6}$/.test(val),
+        'Warna kartu lanyard tidak valid'
+      )
+      .optional(),
     default_theme: z.enum(ALLOWED_THEMES).optional(),
     privacy_policy_content: z.string().trim().max(20000).optional(),
   })
